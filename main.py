@@ -1,35 +1,47 @@
 import time
 import curses
 import asyncio
+import random
+
+
+TIC_TIMEOUT = 0.1  # TODO
+STAR_VARIANTS = r'+', r'*', r'.', r':'
+STAR_STEP = 8  # среднее расстояние между соседними звёздами
 
 
 async def blink(canvas, row, column, symbol='*'):
     while True:
         canvas.addstr(row, column, symbol, curses.A_DIM)
-        await asyncio.sleep(0)
-        await asyncio.sleep(0)
-        await asyncio.sleep(0)
-        await asyncio.sleep(0)
-        await asyncio.sleep(0)
+        for _ in range(random.randint(3000, 6000)):
+            await asyncio.sleep(0)
 
         canvas.addstr(row, column, symbol)
-        await asyncio.sleep(0)
+        for _ in range(random.randint(200, 400)):
+            await asyncio.sleep(0)
 
         canvas.addstr(row, column, symbol, curses.A_BOLD)
-        await asyncio.sleep(0)
-        await asyncio.sleep(0)
-        await asyncio.sleep(0)
+        for _ in range(random.randint(400, 800)):
+            await asyncio.sleep(0)
 
         canvas.addstr(row, column, symbol)
-        await asyncio.sleep(0)
+        for _ in range(random.randint(300, 500)):
+            await asyncio.sleep(0)
 
 
 def draw(canvas):
-    row, column = 2, 2
     curses.curs_set(False)
-    canvas.border()
-    coroutines = [blink(canvas, row, column+i) for i in range(5)]
-    # coroutine = blink(canvas, row, column)
+    # canvas.border()
+    window_max_coords = canvas.getmaxyx()
+    max_stars_in_col = window_max_coords[0] // STAR_STEP
+    max_start_in_row = window_max_coords[1] // STAR_STEP
+
+    coroutines = list()
+
+    for i_frame in range(max_stars_in_col):
+        for j_frame in range(max_start_in_row):
+            i_position = i_frame * STAR_STEP + random.randint(1, STAR_STEP-1)
+            j_position = j_frame * STAR_STEP + random.randint(1, STAR_STEP-1)
+            coroutines.append(blink(canvas, i_position, j_position, random.choice(STAR_VARIANTS)))
 
     while True:
         for coroutine in coroutines.copy():
@@ -40,29 +52,6 @@ def draw(canvas):
                 corutunes.remove(coroutine)
         if not coroutines:
             break  
-
-
-    # while True:
-    #     # char = canvas.getch()
-    #     # key = canvas.getkey()
-    #     # print(f"Вы ввели  символ {char}, ключ {key}")
-    #     canvas.addstr(row, column, '*', curses.A_DIM)
-    #     canvas.refresh()
-    #     time.sleep(2)
-
-    #     canvas.addstr(row, column, '*')
-    #     canvas.refresh()
-    #     time.sleep(0.3)
-
-    #     canvas.addstr(row, column, '*', curses.A_BOLD)
-    #     canvas.refresh()
-    #     time.sleep(0.5)
-
-    #     canvas.addstr(row, column, '*')
-    #     canvas.refresh()
-    #     time.sleep(0.3)
-  
-    time.sleep(3)
 
 
 if __name__ == '__main__':
