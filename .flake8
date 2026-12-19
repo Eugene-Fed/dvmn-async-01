@@ -1,0 +1,7 @@
+[flake8]
+filename = *.py
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    dist
