@@ -5,6 +5,18 @@ UP_KEY_CODE = 259
 DOWN_KEY_CODE = 258
 
 
+class EventLoopCommand():
+
+    def __await__(self):
+        return (yield self)
+
+
+class Sleep(EventLoopCommand):
+
+    def __init__(self, seconds):
+        self.seconds = seconds
+
+
 def read_controls(canvas):
     """Read keys pressed and returns tuple witl controls state."""
 
@@ -55,8 +67,8 @@ def draw_frame(canvas, start_row, start_column, text, negative=False):
             if column >= columns_number:
                 break
 
-            if symbol == " ":
-                continue
+            # if symbol == " ":
+            #     continue
 
             # Check that current position it is not in a lower right corner of the window
             # Curses will raise exception in that case. Don`t ask why…
